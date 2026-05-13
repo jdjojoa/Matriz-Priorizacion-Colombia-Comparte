@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matriz de Priorización</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f1117;
+        --panel: #171a22;
+        --panel-2: #1d2230;
+        --text: #f5f7fb;
+        --muted: #9ca3af;
+        --line: #2a3040;
+        --critical: #991b1b;
+        --high: #ea580c;
+        --medium: #ca8a04;
+        --low: #15803d;
+        --verylow: #2563eb;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background:
+          radial-gradient(circle at top left, #1b2233 0%, transparent 35%),
+          radial-gradient(circle at bottom right, #26161d 0%, transparent 35%),
+          var(--bg);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+      }
+      .container {
+        max-width: 1350px;
+        width: 100%;
+        margin: auto;
+      }
+      /* HEADER */
+      .header {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 999px;
+        color: #cbd5e1;
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+      .team {
+        margin: 20px 0 30px 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      h1 {
+        font-size: 42px;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 700px;
+        margin: 0 auto;
+      }
+      /* BUTTON */
+      .actions {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .actions button {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        color: white;
+        padding: 14px 28px;
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s ease;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+      }
+      .actions button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(37, 99, 235, 0.45);
+      }
+      /* MATRIX */
+      .matrix-wrapper {
+        position: relative;
+        margin-top: 20px;
+      }
+      .axis-y {
+        position: absolute;
+        left: -85px;
+        top: 50%;
+        transform: translateY(-50%) rotate(-90deg);
+        color: #94a3b8;
+        letter-spacing: 5px;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .axis-x {
+        margin-top: 25px;
+        text-align: center;
+        color: #94a3b8;
+        letter-spacing: 5px;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .matrix {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      /* CARDS */
+      .card {
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        min-height: 240px;
+        position: relative;
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        transition: 0.3s ease;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+        border-color: #475569;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+      }
+      .critical::before {
+        background: var(--critical);
+      }
+      .high::before {
+        background: var(--high);
+      }
+      .medium::before {
+        background: var(--medium);
+      }
+      .low::before {
+        background: var(--low);
+      }
+      .verylow::before {
+        background: var(--verylow);
+      }
+
+      .card-content {
+        padding: 26px;
+      }
+      .level {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+      }
+      .title {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 16px;
+      }
+      .description {
+        color: #cbd5e1;
+        margin-bottom: 22px;
+        line-height: 1.5;
+      }
+      .items {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .item {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 14px 16px;
+        border-radius: 14px;
+        line-height: 1.45;
+        font-size: 14.2px;
+      }
+      .item strong {
+        color: white;
+      }
+      .empty {
+        opacity: 0.6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .empty .title {
+        font-size: 24px;
+      }
+
+      /* STATS y LEGEND */
+      .stats {
+        margin-top: 45px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 20px;
+      }
+      .stat {
+        background: linear-gradient(180deg, #171a22, #11151d);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 26px 16px;
+        text-align: center;
+      }
+      .number {
+        font-size: 46px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .label {
+        color: #cbd5e1;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* LEGEND */
+      .legend {
+        margin-top: 55px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+      }
+      .legend-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 28px;
+      }
+      .legend-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: white;
+      }
+      .legend ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .legend li {
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+      .legend span {
+        font-weight: 700;
+        color: white;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 1100px) {
+        .matrix {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .legend {
+          grid-template-columns: 1fr;
+        }
+        .axis-y {
+          display: none;
+        }
+        h1 {
+          font-size: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="badge">Colombia Comparte · PP-001 v1.0</div>
+        <h1>Matriz de Priorización</h1>
+        <div class="subtitle">
+          10 casos de prueba clasificados por Severidad × Frecuencia
+        </div>
+
+        <div class="team">
+          <strong>Equipo:</strong><br />
+          Juan Diego Velasco Quintero<br />
+          Juan Camilo Calderón Delgado<br />
+          Juan David Jojoa Rodríguez
+        </div>
+      </div>
+
+      <!-- BUTTON -->
+      <div class="actions">
+        <button onclick="exportPNG()">Exportar como PNG</button>
+      </div>
+
+      <!-- MATRIX -->
+      <div class="matrix-wrapper">
+        <div class="axis-y">SEVERIDAD ↑</div>
+        <div class="matrix">
+          <!-- CRÍTICA -->
+          <div class="card critical">
+            <div class="card-content">
+              <div class="level">Frecuencia Alta</div>
+              <div class="title">CRÍTICA</div>
+              <div class="description">Bloquea despliegue</div>
+              <div class="items">
+                <div class="item">
+                  <strong>CP-01</strong> Iframe de inscripción Edifica no carga
+                  o queda en carga indefinida
+                </div>
+                <div class="item">
+                  <strong>CP-09</strong> Formulario de contacto sin campos
+                  mínimos RF09
+                </div>
+                <div class="item">
+                  <strong>CP-02</strong> Recursos estáticos servidos por HTTP —
+                  contenido mixto
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALTA -->
+          <div class="card high">
+            <div class="card-content">
+              <div class="level">Frecuencia Media</div>
+              <div class="title">ALTA</div>
+              <div class="description">Corrige de inmediato</div>
+              <div class="items">
+                <div class="item">
+                  <strong>CP-05</strong> Imágenes sin atributo ALT (WCAG 2.1 AA)
+                </div>
+                <div class="item">
+                  <strong>CP-07</strong> Elementor expuesto en meta-generator
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MEDIA -->
+          <div class="card medium">
+            <div class="card-content">
+              <div class="level">Frecuencia Baja</div>
+              <div class="title">MEDIA</div>
+              <div class="description">Investiga cuándo se activa</div>
+              <div class="items">
+                <div class="item">
+                  <strong>CP-10</strong> Copyright desactualizado (2023)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALTA 2 -->
+          <div class="card high">
+            <div class="card-content">
+              <div class="level">Severidad Alta</div>
+              <div class="title">ALTA</div>
+              <div class="description">Corrige pronto</div>
+              <div class="items">
+                <div class="item">
+                  <strong>CP-04</strong> Enlace de donaciones apunta a dominio
+                  externo
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MEDIA 2 -->
+          <div class="card medium">
+            <div class="card-content">
+              <div class="level">Severidad Media</div>
+              <div class="title">MEDIA</div>
+              <div class="description">Planifica en sprint</div>
+              <div class="items">
+                <div class="item">
+                  <strong>CP-08</strong> Lighthouse Performance &lt;75 en móvil
+                </div>
+                <div class="item">
+                  <strong>CP-03</strong> Noticias sin publicación reciente
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAJA -->
+          <div class="card low">
+            <div class="card-content">
+              <div class="level">Severidad Baja</div>
+              <div class="title">BAJA</div>
+              <div class="description">Monitorea en backlog</div>
+              <div class="items">
+                <div class="item">
+                  <strong>CP-06</strong> Sin canal de soporte en tiempo real
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VACÍAS -->
+          <div class="card verylow empty">
+            <div class="card-content">
+              <div class="title">MUY BAJA</div>
+              <div class="description">Sin defectos en este cuadrante</div>
+            </div>
+          </div>
+          <div class="card low empty">
+            <div class="card-content">
+              <div class="title">BAJA</div>
+              <div class="description">Sin defectos en este cuadrante</div>
+            </div>
+          </div>
+          <div class="card medium empty">
+            <div class="card-content">
+              <div class="title">MEDIA</div>
+              <div class="description">Sin defectos en este cuadrante</div>
+            </div>
+          </div>
+        </div>
+        <div class="axis-x">FRECUENCIA →</div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats">
+        <div class="stat">
+          <div class="number red">3</div>
+          <div class="label">Críticos</div>
+        </div>
+        <div class="stat">
+          <div class="number orange">3</div>
+          <div class="label">Altos</div>
+        </div>
+        <div class="stat">
+          <div class="number yellow">3</div>
+          <div class="label">Medios</div>
+        </div>
+        <div class="stat">
+          <div class="number green">1</div>
+          <div class="label">Bajos</div>
+        </div>
+        <div class="stat">
+          <div class="number blue">0</div>
+          <div class="label">Muy bajos</div>
+        </div>
+      </div>
+
+      <!-- LEYENDA -->
+      <div class="legend">
+        <div class="legend-box">
+          <div class="legend-title">Leyenda de Severidad</div>
+          <ul>
+            <li><span>Alta:</span> impide el uso del sistema</li>
+            <li><span>Media:</span> degrada la experiencia del usuario</li>
+            <li><span>Baja:</span> error menor o casi imperceptible</li>
+          </ul>
+        </div>
+        <div class="legend-box">
+          <div class="legend-title">Leyenda de Frecuencia</div>
+          <ul>
+            <li><span>Alta:</span> ocurre en la mayoría de los casos</li>
+            <li><span>Media:</span> ocurre en algunos escenarios</li>
+            <li><span>Baja:</span> rara vez reproducible</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+      function exportPNG() {
+        const button = document.querySelector(".actions");
+        button.style.display = "none";
+
+        const element = document.querySelector(".container");
+        html2canvas(element, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#0f1117",
+        }).then((canvas) => {
+          const link = document.createElement("a");
+          link.download = "matriz-priorizacion.png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          button.style.display = "block";
+        });
+      }
+    </script>
+  </body>
+</html>
